@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prompt & Workflow Generator</title>
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-hover: #4338CA;
+      --secondary: #059669;
+      --secondary-hover: #047857;
+      --bg: #F3F4F6;
+      --card-bg: #FFFFFF;
+      --text: #1F2937;
+      --border: #D1D5DB;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      margin: 0;
+      padding: 30px 20px;
+    }
+
+    .container {
+      background: var(--card-bg);
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+      width: 100%;
+      max-width: 850px; /* Widened to fit side-by-side cards comfortably */
+    }
+
+    h2 {
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+      font-size: 1.6rem;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 1.25rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.95rem;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15);
+    }
+
+    /* Button Row */
+    .button-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.85rem;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background-color: var(--secondary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--secondary-hover);
+    }
+
+    button:disabled {
+      background-color: #9CA3AF;
+      cursor: not-allowed;
+    }
+
+    /* Side-by-Side Output Grid */
+    .output-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr; /* 2 columns side-by-side */
+      gap: 1.5rem;
+      margin-top: 2rem;
+    }
+
+    /* Stack above/below on smaller screens */
+    @media (max-width: 700px) {
+      .output-grid, .button-group {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .output-card {
+      padding: 1.25rem;
+      border-radius: 8px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-1 {
+      background: #EEF2FF;
+      border: 1px solid #C7D2FE;
+    }
+
+    .card-2 {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+    }
+
+    .response-title {
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .title-1 { color: #3730A3; }
+    .title-2 { color: #065F46; }
+
+    /* Loading Spinner */
+    .loader {
+      display: none;
+      text-align: center;
+      margin: auto 0;
+      font-size: 0.85rem;
+      color: #6B7280;
+    }
+
+    .spinner {
+      border: 3px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 0.5rem;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h2>Generate Custom Prompt & Output</h2>
+    <!-- Output Card 1: Workflow 1 appears first -->
+    <div class="output-card card-1" style="margin-bottom: 1.5rem;">
+      <div class="response-title title-1">Workflow 1 Output</div>
+      <div id="loader1" class="loader">
+        <div class="spinner"></div>
+        <div>Running Workflow 1...</div>
+      </div>
+      <div id="responseText1">Click "Generate Workflow 1" to load output.</div>
+    </div>
+
+    <form id="promptForm">
+      
+      <!-- Input 1: Person Name -->
+      <div class="form-group">
+        <label for="personName">Person Name</label>
+        <input type="text" id="personName" placeholder="e.g., Chiang Wei-shui" />
+      </div>
+
+      <!-- Input 2: Description -->
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" placeholder="Describe the role, style, or specific details..."></textarea>
+      </div>
+
+      <!-- Input 3: Color Palette -->
+      <div class="form-group">
+        <label for="colorPalette">Color Palette</label>
+        <input type="text" id="colorPalette" placeholder="e.g., warm" />
+      </div>
+
+      <!-- Two Buttons -->
+      <div class="button-group">
+        <button type="submit" id="btnWorkflow1" class="btn-primary">Generate Workflow 1</button>
+        <button type="button" id="btnWorkflow2" class="btn-secondary">Generate Workflow 2</button>
+      </div>
+    </form>
+
+    <!-- Output Card 2: Workflow 2 appears after the form -->
+    <div class="output-card card-2" style="margin-top: 2rem;">
+      <div class="response-title title-2">Workflow 2 Output</div>
+      <div id="loader2" class="loader">
+        <div class="spinner" style="border-top-color: #059669;"></div>
+        <div>Running Workflow 2...</div>
+      </div>
+      <div id="responseText2">Click "Generate Workflow 2" to load output.</div>
+    </div>
+  </div>
+
+  <script>
+    // 1. Paste your Workflow 1 Webhook URL here
+    const WORKFLOW_1_URL = "https://rukn8n.duckdns.org/webhook/5457578d-eb8a-437b-a691-247018b6037e";
+    
+    // 2. Paste your Workflow 2 Webhook URL here
+    const WORKFLOW_2_URL = "https://rukn8n.duckdns.org/webhook/0fdf0085-1153-4fcf-8485-e08a95304370";
+
+    const form = document.getElementById("promptForm");
+    const btnWorkflow1 = document.getElementById("btnWorkflow1");
+    const btnWorkflow2 = document.getElementById("btnWorkflow2");
+
+    // Helper function to call n8n and display the result in a specific card
+    async function triggerWorkflow(url, btnElement, loaderId, textId) {
+      const personName = document.getElementById("personName").value;
+      const description = document.getElementById("description").value;
+      const colorPalette = document.getElementById("colorPalette").value;
+
+      const loader = document.getElementById(loaderId);
+      const responseText = document.getElementById(textId);
+
+      btnElement.disabled = true;
+      loader.style.display = "block";
+      responseText.style.display = "none";
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            personName: personName,
+            description: description,
+            colorPalette: colorPalette
+          })
+        });
+
+        const data = await res.text();
+
+        try {
+          const jsonData = JSON.parse(data);
+          responseText.textContent = jsonData.output || jsonData.prompt || jsonData.message || JSON.stringify(jsonData, null, 2);
+        } catch {
+          responseText.textContent = data;
+        }
+      } catch (error) {
+        responseText.textContent = "Error connecting to workflow. Please check your Webhook URL and CORS settings.";
+      } finally {
+        loader.style.display = "none";
+        responseText.style.display = "block";
+        btnElement.disabled = false;
+      }
+    }
+
+    // Workflow 1 Submit Button
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      triggerWorkflow(WORKFLOW_1_URL, btnWorkflow1, "loader1", "responseText1");
+    });
+
+    // Workflow 2 Button
+    btnWorkflow2.addEventListener("click", () => {
+      // Validate form inputs first
+      if (!form.reportValidity()) return;
+      triggerWorkflow(WORKFLOW_2_URL, btnWorkflow2, "loader2", "responseText2");
+    });
+  </script>
+</body>
+</html>
