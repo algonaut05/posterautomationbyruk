@@ -3,232 +3,211 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Prompt & Workflow Generator</title>
+  <title>AI Workflow Generator</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --primary: #4F46E5;
-      --primary-600: #4338CA;
-      --secondary: #059669;
-      --bg: linear-gradient(180deg,#F8FAFC 0%, #F3F4F6 100%);
-      --card-bg: #FFFFFF;
+    :root{
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --primary: #6D5DF6;
+      --primary-600: #5A48E6;
+      --secondary: #00C48C;
       --muted: #6B7280;
       --text: #0F172A;
-      --input-bg: #FBFDFF;
-      --border: rgba(15,23,42,0.06);
-      --radius-lg: 14px;
-      --radius-md: 10px;
+      --radius: 18px;
+      --gap: 16px;
+      --glass: rgba(255,255,255,0.6);
     }
 
-    body {
-      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      min-height: 100vh;
-      margin: 0;
-      padding: 36px 20px;
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:32px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
     }
 
-    .container {
-      background: var(--card-bg);
-      padding: 28px;
-      border-radius: var(--radius-lg);
+    .page{
+      width:100%;
+      max-width:980px;
+    }
+
+    .header{
+      margin-bottom:var(--gap);
+    }
+    .title{font-size:28px;font-weight:800;margin:0 0 6px}
+    .subtitle{color:var(--muted);margin:0;font-size:14px}
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 380px;
+      gap:24px;
+      align-items:start;
+    }
+
+    @media (max-width:1000px){.grid{grid-template-columns:1fr}}
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      padding:20px;
       box-shadow: 0 10px 30px rgba(15,23,42,0.06);
-      width: 100%;
-      max-width: 880px;
-      border: 1px solid rgba(15,23,42,0.03);
+      border:1px solid rgba(15,23,42,0.03);
     }
 
-    h2 {
-      margin-top: 0;
-      margin-bottom: 1rem;
-      font-size: 1.5rem;
-      color: var(--text);
-      text-align: left;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+    .form-card .row{display:flex;gap:12px}
+    .form-group{margin-bottom:14px}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:600}
+
+    .input{
+      width:100%;
+      padding:12px 14px;
+      border-radius:12px;
+      border:1px solid rgba(15,23,42,0.06);
+      background:linear-gradient(180deg, rgba(255,255,255,0.9), rgba(250,250,250,0.9));
+      font-size:15px;color:var(--text);
+      transition:box-shadow .22s, transform .18s, border-color .18s;
     }
+    .input:focus{outline:none;box-shadow:0 8px 24px rgba(109,93,246,0.08);border-color:var(--primary-600);transform:translateY(-1px)}
 
-    .form-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1rem;
-      align-items: start;
+    textarea.input{min-height:140px;resize:vertical}
+
+    .actions{display:flex;gap:12px;margin-top:8px}
+
+    .btn{
+      display:inline-flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;border:none;cursor:pointer;font-weight:700;font-size:14px;transition:transform .16s, box-shadow .16s, opacity .16s;
+      box-shadow:0 8px 22px rgba(15,23,42,0.06);
     }
+    .btn:active{transform:translateY(1px)}
 
-    .form-group {
-      margin-bottom: 1rem;
+    .btn-primary{
+      background:linear-gradient(90deg,var(--primary),var(--primary-600));color:white;
     }
+    .btn-primary:hover{box-shadow:0 18px 50px rgba(109,93,246,0.18);transform:translateY(-4px)}
 
-    label {
-      display: block;
-      font-weight: 600;
-      margin-bottom: 0.5rem;
-      font-size: 0.875rem;
-      color: var(--muted);
+    .btn-secondary{
+      background:linear-gradient(90deg,#10B981,#00C48C);color:white;
     }
+    .btn-secondary:hover{box-shadow:0 18px 50px rgba(0,196,140,0.14);transform:translateY(-3px)}
 
-    input[type="text"],
-    textarea {
-      width: 100%;
-      padding: 0.9rem 1rem;
-      background: var(--input-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      font-size: 0.95rem;
-      box-sizing: border-box;
-      font-family: inherit;
-      color: var(--text);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
-      transition: box-shadow 0.18s, border-color 0.18s, transform 0.12s;
+    /* Action cards container */
+    .action-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+    @media (max-width:700px){.action-cards{grid-template-columns:1fr}}
+
+    .action-card{
+      padding:14px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,0.7),var(--card));cursor:pointer;border:1px solid rgba(15,23,42,0.03);display:flex;align-items:center;gap:12px;transition:transform .18s, box-shadow .18s, border-color .18s;box-shadow:0 6px 20px rgba(2,6,23,0.04);
     }
+    .action-card:hover{transform:translateY(-6px);box-shadow:0 20px 60px rgba(2,6,23,0.08);}
 
-    textarea { min-height: 110px; resize: vertical; }
+    .action-icon{width:44px;height:44px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:white}
+    .icon-sparkle{background:linear-gradient(90deg,#8B5CF6,#6D5DF6)}
+    .icon-workflow{background:linear-gradient(90deg,#00C48C,#00A76B)}
 
-    input::placeholder, textarea::placeholder { color: #94A3B8; }
+    .action-card h4{margin:0;font-size:15px;font-weight:800}
+    .action-card p{margin:0;color:var(--muted);font-size:13px}
 
-    input:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary-600);
-      box-shadow: 0 6px 20px rgba(67,56,202,0.08), 0 0 0 4px rgba(79,70,229,0.06);
-      transform: translateY(-1px);
-    }
+    /* Output area */
+    .output-card .header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+    .output-title{font-weight:800;font-size:14px}
+    .output-controls{display:flex;gap:8px}
+    .ctrl-btn{background:transparent;border:1px solid rgba(15,23,42,0.06);padding:8px 10px;border-radius:10px;cursor:pointer;font-weight:600;color:var(--muted)}
+    .ctrl-btn:hover{background:var(--glass)}
 
-    /* Button Row */
-    .button-group {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.75rem;
-      margin-top: 1rem;
-    }
+    .output-body{min-height:180px;border-radius:12px;padding:14px;background:linear-gradient(180deg,#fff,#fbfdff);border:1px solid rgba(15,23,42,0.03);overflow:auto;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, 'Roboto Mono', monospace;font-size:13px;color:#0b1220}
+    .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);gap:6px}
 
-    button {
-      width: 100%;
-      padding: 0.95rem 1rem;
-      color: white;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s;
-      box-shadow: 0 6px 18px rgba(15,23,42,0.06);
-    }
+    .small-muted{font-size:13px;color:var(--muted)}
 
-    .btn-primary {
-      background: linear-gradient(90deg,var(--primary),var(--primary-600));
-    }
-    .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(67,56,202,0.12); }
-
-    .btn-secondary {
-      background: white;
-      color: var(--secondary);
-      border: 1px solid rgba(5,150,105,0.12);
-      box-shadow: none;
-    }
-    .btn-secondary:hover { background: rgba(5,150,105,0.06); transform: translateY(-2px); }
-
-    button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
-
-    /* Output Grid */
-    .output-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.25rem;
-      margin-top: 1.75rem;
-    }
-
-    @media (max-width: 820px) {
-      .form-row { grid-template-columns: 1fr; }
-      .output-grid, .button-group { grid-template-columns: 1fr; }
-      h2 { text-align: center; }
-    }
-
-    .output-card {
-      padding: 1.25rem;
-      border-radius: 12px;
-      white-space: pre-wrap;
-      word-break: break-word;
-      min-height: 140px;
-      display: flex;
-      flex-direction: column;
-      border: 1px solid rgba(15,23,42,0.03);
-      box-shadow: 0 8px 22px rgba(2,6,23,0.04);
-    }
-
-    .card-1 { background: linear-gradient(180deg,#FBFBFF,#EEF2FF); }
-    .card-2 { background: linear-gradient(180deg,#FBFFFB,#ECFDF5); }
-
-    .response-title {
-      font-weight: 800;
-      font-size: 0.85rem;
-      margin-bottom: 0.85rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .title-1 { color: #3730A3; }
-    .title-2 { color: #065F46; }
-
-    .loader { display: none; text-align: center; margin: auto 0; font-size: 0.9rem; color: var(--muted); }
-
-    .spinner { border: 3px solid rgba(15,23,42,0.06); border-top: 3px solid var(--primary); border-radius: 50%; width: 26px; height: 26px; animation: spin 1s linear infinite; margin: 0 auto 0.5rem; }
-
-    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    /* utility */
+    .mt-12{margin-top:12px}
   </style>
 </head>
 <body>
 
-  <div class="container">
-    <h2>Generate Custom Prompt & Output</h2>
-    <!-- Output Card 1: Workflow 1 appears first -->
-    <div class="output-card card-1" style="margin-bottom: 1.5rem;">
-      <div class="response-title title-1">Workflow 1 Output</div>
-      <div id="loader1" class="loader">
-        <div class="spinner"></div>
-        <div>Running Workflow 1...</div>
-      </div>
-      <div id="responseText1">Click "Generate Workflow 1" to load output.</div>
-    </div>
+  <div class="page">
+    <header class="header">
+      <h1 class="title">✨ AI Workflow Generator</h1>
+      <p class="subtitle">Generate production-ready AI workflows instantly.</p>
+    </header>
 
-    <form id="promptForm">
-      
-      <!-- Input 1: Person Name -->
-      <div class="form-group">
-        <label for="personName">Person Name</label>
-        <input type="text" id="personName" placeholder="e.g., Chiang Wei-shui" />
-      </div>
+    <div class="grid">
+      <main>
+        <section class="card form-card">
+          <div class="small-muted">Inputs</div>
+          <form id="promptForm" aria-label="Prompt form">
+            <div class="form-group">
+              <label for="personName">Person Name</label>
+              <input class="input" type="text" id="personName" placeholder="e.g., Chiang Wei-shui" />
+            </div>
 
-      <!-- Input 2: Description -->
-      <div class="form-group">
-        <label for="description">Description</label>
-        <textarea id="description" placeholder="Describe the role, style, or specific details..."></textarea>
-      </div>
+            <div class="form-group">
+              <label for="description">Description</label>
+              <textarea class="input" id="description" placeholder="Describe the role, style, or specific details..."></textarea>
+            </div>
 
-      <!-- Input 3: Color Palette -->
-      <div class="form-group">
-        <label for="colorPalette">Color Palette</label>
-        <input type="text" id="colorPalette" placeholder="e.g., warm" />
-      </div>
+            <div class="form-row">
+              <div style="flex:1" class="form-group">
+                <label for="colorPalette">Color Palette</label>
+                <input class="input" type="text" id="colorPalette" placeholder="e.g., warm" />
+              </div>
+              <div style="width:200px" class="form-group">
+                <label>&nbsp;</label>
+                <div class="action-cards" style="grid-template-columns:1fr">
+                  <!-- keep original buttons but style them inside card-like appearance -->
+                  <button type="submit" id="btnWorkflow1" class="btn btn-primary" title="Generate Workflow 1">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L13.09 8.26L19 9.27L14.5 12.97L15.82 19L12 15.77L8.18 19L9.5 12.97L5 9.27L10.91 8.26L12 2Z" fill="white"/></svg>
+                    Workflow 1
+                  </button>
+                  <button type="button" id="btnWorkflow2" class="btn btn-secondary mt-12" title="Generate Workflow 2">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 2L13.09 8.26L19 9.27L14.5 12.97L15.82 19L12 15.77L8.18 19L9.5 12.97L5 9.27L10.91 8.26L12 2Z" fill="white"/></svg>
+                    Workflow 2
+                  </button>
+                </div>
+              </div>
+            </div>
 
-      <!-- Two Buttons -->
-      <div class="button-group">
-        <button type="submit" id="btnWorkflow1" class="btn-primary">Generate Workflow 1</button>
-        <button type="button" id="btnWorkflow2" class="btn-secondary">Generate Workflow 2</button>
-      </div>
-    </form>
+          </form>
+        </section>
 
-    <!-- Output Card 2: Workflow 2 appears after the form -->
-    <div class="output-card card-2" style="margin-top: 2rem;">
-      <div class="response-title title-2">Workflow 2 Output</div>
-      <div id="loader2" class="loader">
-        <div class="spinner" style="border-top-color: #059669;"></div>
-        <div>Running Workflow 2...</div>
-      </div>
-      <div id="responseText2">Click "Generate Workflow 2" to load output.</div>
+        <section class="card mt-12 output-card">
+          <div class="header">
+            <div>
+              <div class="output-title">Generated Workflow</div>
+              <div class="small-muted">Your generated workflow will appear below.</div>
+            </div>
+            <div class="output-controls">
+              <button id="copyBtn" class="ctrl-btn" aria-label="Copy output">Copy</button>
+              <button id="downloadBtn" class="ctrl-btn" aria-label="Download output">Download</button>
+              <button id="clearBtn" class="ctrl-btn" aria-label="Clear output">Clear</button>
+            </div>
+          </div>
+
+          <div id="loader1" class="loader" style="display:none; margin-bottom:12px">
+            <div class="small-muted">Running Workflow...</div>
+          </div>
+
+          <div id="responseArea" class="output-body">
+            <div id="responseText1">✨ Your generated workflow will appear here.</div>
+          </div>
+        </section>
+      </main>
+
+      <aside>
+        <section class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <div style="font-weight:800">History</div>
+            <div class="small-muted">Recent</div>
+          </div>
+          <div class="small-muted">No recent generations yet.</div>
+        </section>
+      </aside>
     </div>
   </div>
 
@@ -287,6 +266,7 @@
     // Workflow 1 Submit Button
     form.addEventListener("submit", (e) => {
       e.preventDefault();
+      // keep responseText1 id for backward compatibility
       triggerWorkflow(WORKFLOW_1_URL, btnWorkflow1, "loader1", "responseText1");
     });
 
@@ -295,6 +275,33 @@
       // Validate form inputs first
       if (!form.reportValidity()) return;
       triggerWorkflow(WORKFLOW_2_URL, btnWorkflow2, "loader2", "responseText2");
+    });
+
+    // UI-only: wire copy / download / clear to responseText1
+    const copyBtn = document.getElementById('copyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const responseText1 = document.getElementById('responseText1');
+    const responseText2 = document.getElementById('responseText2');
+
+    copyBtn.addEventListener('click', () => {
+      const text = responseText1.textContent || '';
+      navigator.clipboard?.writeText(text).then(()=>{
+        copyBtn.textContent = 'Copied';
+        setTimeout(()=> copyBtn.textContent = 'Copy',1200);
+      }).catch(()=>{ copyBtn.textContent = 'Failed'; setTimeout(()=> copyBtn.textContent = 'Copy',1200); });
+    });
+
+    clearBtn.addEventListener('click', () => {
+      responseText1.textContent = '✨ Your generated workflow will appear here.';
+      responseText2.textContent = 'Click "Generate Workflow 2" to load output.';
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      const blob = new Blob([responseText1.textContent || ''], {type: 'text/plain'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'workflow.txt'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
     });
   </script>
 </body>
