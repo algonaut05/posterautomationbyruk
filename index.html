@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f1eb" />
+    <title>Poster Foundry</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="grain" aria-hidden="true"></div>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Poster Foundry home"><span class="brand-mark">PF</span><span>POSTER<br /><em>FOUNDRY</em></span></a>
+        <div class="connection-pill"><span class="pulse"></span><span id="connectionLabel">n8n ready</span></div>
+      </header>
+      <section class="intro"><p class="eyebrow">Creative prompt engine / 01</p><h1>Make a poster<br /><span>worth stopping for.</span></h1><p class="intro-copy">Give the idea a shape. Your n8n workflow will turn the brief into a visual direction ready to create.</p></section>
+      <section class="workspace-grid">
+        <form class="brief-panel" id="posterForm">
+          <div class="panel-heading"><div><span class="section-number">01</span><h2>Shape the brief</h2></div><span class="required-note">All fields required</span></div>
+          <label class="field"><span>Person / subject name</span><input id="personName" name="person_name" type="text" placeholder="e.g. David Bowie" required /></label>
+          <label class="field field-large"><span>Describe the moment</span><textarea id="description" name="description" placeholder="What should this poster make people feel?" required></textarea></label>
+          <label class="field"><span>Colour palette</span><input id="colorPalette" name="color_palette" type="text" placeholder="e.g. electric blue, warm orange, ink black" required /></label>
+          <label class="field"><span>International leader</span><input id="internationalLeader" name="international_leader" type="text" placeholder="e.g. Nelson Mandela" required /></label>
+          <label class="field"><span>Layout direction</span><select id="layoutName" name="selected_layout_name" required><option value="" selected disabled>Select an option ...</option><option value="Editorial Left Panel">Editorial Left Panel</option><option value="Editorial Right Panel">Editorial Right Panel</option><option value="Bottom Portrait (Hero Text)">Bottom Portrait (Hero Text)</option><option value="Vertical Sidebar">Vertical Sidebar</option><option value="Framed Corner Portrait">Framed Corner Portrait</option><option value="Diagonal Flow">Diagonal Flow</option><option value="Classic Commemorative">Classic Commemorative</option></select></label>
+          <details class="endpoint-settings"><summary>Connection settings</summary><label class="field"><span>n8n webhook URL</span><input id="webhookUrl" type="url" value="http://localhost:5678/webhook/poster-prompt" spellcheck="false" /></label></details>
+          <button class="submit-button" type="submit" id="submitButton"><span id="submitLabel">Generate poster prompt</span><span class="arrow">↗</span></button>
+          <p class="form-error" id="formError" role="alert" hidden></p>
+        </form>
+        <aside class="result-panel" aria-live="polite">
+          <div class="result-topline"><span class="section-number">02</span><span id="resultStatus">Awaiting your brief</span></div>
+          <div class="result-placeholder" id="resultPlaceholder"><div class="orbit"><span></span><span></span><span></span></div><p>Your generated direction<br /><strong>will land here.</strong></p></div>
+          <div class="result-content" id="resultContent" hidden><p class="result-label">Generated direction</p><h2 id="resultTitle">Your poster prompt</h2><div class="prompt-copy" id="promptCopy"></div><button class="copy-button" type="button" id="copyButton"><span>Copy prompt</span><span>⌘ C</span></button></div>
+          <div class="result-footer"><span>POWERED BY N8N</span><span id="responseTime">—</span></div>
+        </aside>
+      </section>
+      <footer class="footer"><span>POSTER FOUNDRY © 2026</span><span>Ideas in. Images out.</span></footer>
+    </main>
+    <script src="app.js?v=2"></script>
+  </body>
+</html>
